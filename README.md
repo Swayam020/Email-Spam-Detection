@@ -1,66 +1,98 @@
-# Email Spam Detection and Classification using Support Vector Machines
+# Email spam classifier
 
-Detects and classifies spam emails by training a Support Vector Machine on
-TF-IDF word vectors extracted from the [SpamAssassin public corpus]
-(https://spamassassin.apache.org/old/publiccorpus/) — ~6,000 real ham and
-spam emails.
+A support vector machine that separates spam from real email, and sees through disguised words such as `fr3e` and `c.a.s.h`.
 
-## Highlights
+![The spam classifier marking a disguised prize email as spam](docs/images/spam.png)
 
-- **SVM classifier on word vectors** — emails are converted to TF-IDF
-  vectors (unigrams + bigrams) and classified with a `LinearSVC`, with the
-  regularization strength tuned by 5-fold cross-validated grid search.
-- **Deliberate-misspelling detection** — spammers disguise trigger words to
-  evade keyword filters (`fr3e`, `v1agra`, `c.a.s.h`, `freeeee`). The
-  preprocessing pipeline:
-  - normalizes leetspeak/symbol substitutions (`0→o`, `@→a`, `$→s`, ...),
-  - collapses separator tricks (`f.r.e.e` → `free`) and character
-    elongation (`freeeee` → `free`),
-  - fuzzy-matches remaining tokens against a lexicon of common spam trigger
-    words (Levenshtein-style similarity) and injects `obfuscated_<word>`
-    marker features the SVM can learn from.
-- **Real email parsing** — raw RFC-822 messages are parsed with Python's
-  `email` package; HTML bodies are stripped with BeautifulSoup; URLs,
-  email addresses, and long numbers are mapped to placeholder tokens.
+## What it does
 
-## Project structure
+Built on 6,046 real emails from the SpamAssassin public corpus, the classifier labels 98.6% of held-out emails correctly.
+Spammers often misspell trigger words to slip past filters, so the text is cleaned before the model reads it:
 
-```
-src/
-├── download_data.py   # fetch + extract the SpamAssassin corpus
-├── preprocess.py      # email parsing, cleaning, misspelling normalization
-├── train.py           # TF-IDF + LinearSVC training and evaluation
-└── predict.py         # CLI: classify an .eml file or a text snippet
+| In the email | What the model reads | How |
+|---|---|---|
+| `fr3e` | `free` | look-alike characters replaced |
+| `c.a.s.h` | `cash` | separators removed |
+| `freeeee` | `free` | stretched letters collapsed |
+| `mony` | `mony obfuscated_money` | close match to a known spam word, flagged |
+| `v1agra` | `vlagra obfuscated_viagra` | characters replaced, then flagged |
+
+The web page shows the verdict, the model's decision score and the cleaned text. The same classifier runs from the command
+line on a text snippet or a raw `.eml` file.
+
+## How it works
+
+```mermaid
+flowchart LR
+    A[Raw email] --> B[Parse message,<br/>strip HTML]
+    B --> C[Undo disguised words,<br/>flag misspellings]
+    C --> D[TF-IDF vectors,<br/>words and word pairs]
+    D --> E[Linear SVM]
+    E --> F[Spam or not spam]
 ```
 
-## Setup & usage
-
-```bash
-python -m venv .venv
-.venv\Scripts\activate          # Windows
-pip install -r requirements.txt
-
-python -m src.download_data     # download the corpus (~5 MB)
-python -m src.train             # train + evaluate, saves models/spam_svm.joblib
-python -m src.predict --text "Congratulations! You've w0n a FR3E prize, claim n0w!"
-```
+- **Parsing.** Raw messages are read with Python's `email` package and HTML bodies are reduced to text with BeautifulSoup.
+  Links, addresses and long numbers become placeholder words.
+- **Normalisation.** Look-alike characters, separators and stretched letters are undone. The remaining words are compared
+  with a list of common spam words, and near misses add an `obfuscated_` marker the model can learn from.
+- **Classification.** A linear SVM is trained on TF-IDF vectors, with its regularisation strength chosen by five-fold
+  cross-validation.
 
 ## Results
 
-Held-out test set (20% stratified split of 6,046 emails — 1,896 spam / 4,150 ham):
+Measured on a stratified 20% of the corpus that was kept out of training (1,210 emails):
 
 | Metric | Score |
 |---|---|
 | Accuracy | 0.986 |
 | Spam precision | 0.98 |
+| Spam F1 | 0.98 |
 | Spam recall | 0.97 |
-| F1 (spam) | 0.98 |
 
-Best hyperparameters: `C=10.0` (5-fold cross-validated grid search, CV F1 = 0.982).
+The decision score shows which side of the SVM's dividing line an email falls on, and how far: above 0 is spam, below 0 is not. It
+is not a probability.
 
-Example:
+![The spam classifier marking an ordinary mailing-list email as not spam](docs/images/not-spam.png)
+
+## Built with
+
+Python, scikit-learn, BeautifulSoup and Streamlit.
+
+## Project structure
+
+```
+├── app.py                 web page
+├── src/
+│   ├── download_data.py   fetch and extract the corpus
+│   ├── preprocess.py      parsing, cleaning, normalisation
+│   ├── train.py           training and evaluation
+│   └── predict.py         command-line classifier
+└── static/                page style and fonts
+```
+
+## Setup
+
+Requires Python 3.12. The corpus and the trained model are created locally.
+
+```bash
+git clone https://github.com/Swayam020/Email-Spam-Detection.git
+cd Email-Spam-Detection
+python3.12 -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
+
+python -m src.download_data
+python -m src.train
+streamlit run app.py
+```
+
+From the command line:
 
 ```
 $ python -m src.predict --text "Congratulations! You have w0n a FR3E prize. Cl1ck here to claim your c.a.s.h now!!!"
 prediction: spam  (decision score +0.462, positive = spam)
 ```
+
+## Data and licence
+
+The emails come from the [SpamAssassin public corpus](https://spamassassin.apache.org/old/publiccorpus/): 1,896 spam and
+4,150 legitimate messages. The code is released under the [MIT Licence](LICENSE).
