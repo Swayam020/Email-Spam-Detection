@@ -36,9 +36,9 @@ flowchart LR
 
 - **Parsing.** Raw messages are read with Python's `email` package and HTML bodies are reduced to text with BeautifulSoup.
   Links, addresses and long numbers become placeholder words.
-- **Normalisation.** Look-alike characters, separators and stretched letters are undone. The remaining words are compared
+- **Normalization.** Look-alike characters, separators and stretched letters are undone. The remaining words are compared
   with a list of common spam words, and near misses add an `obfuscated_` marker the model can learn from.
-- **Classification.** A linear SVM is trained on TF-IDF vectors, with its regularisation strength chosen by five-fold
+- **Classification.** A linear SVM is trained on TF-IDF vectors, with its regularization strength chosen by five-fold
   cross-validation.
 
 ## Results
@@ -67,7 +67,7 @@ Python, scikit-learn, BeautifulSoup and Streamlit.
 ├── app.py                 web page
 ├── src/
 │   ├── download_data.py   fetch and extract the corpus
-│   ├── preprocess.py      parsing, cleaning, normalisation
+│   ├── preprocess.py      parsing, cleaning, normalization
 │   ├── train.py           training and evaluation
 │   └── predict.py         command-line classifier
 ├── models/                trained classifier
@@ -100,7 +100,7 @@ $ python -m src.predict --text "Congratulations! You have w0n a FR3E prize. Cl1c
 prediction: spam  (decision score +0.462, positive = spam)
 ```
 
-## Data and licence
+## Data and license
 
 The emails come from the [SpamAssassin public corpus](https://spamassassin.apache.org/old/publiccorpus/): 1,896 spam and
-4,150 legitimate messages, mostly from 2002, so the model can misjudge modern email. The code is released under the [MIT Licence](LICENSE).
+4,150 legitimate messages, mostly from 2002, so the model can misjudge modern email. The code is released under the [MIT License](LICENSE).
