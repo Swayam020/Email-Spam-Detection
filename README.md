@@ -2,6 +2,9 @@
 
 A support vector machine that separates spam from real email, and sees through disguised words such as `fr3e` and `c.a.s.h`.
 
+**[Try the live demo](https://swayam-spam-classifier.streamlit.app)**. It is on free hosting, so after a quiet spell it may ask you to
+wake it up first.
+
 ![The spam classifier marking a disguised prize email as spam](docs/images/spam.png)
 
 ## What it does
@@ -67,22 +70,27 @@ Python, scikit-learn, BeautifulSoup and Streamlit.
 │   ├── preprocess.py      parsing, cleaning, normalisation
 │   ├── train.py           training and evaluation
 │   └── predict.py         command-line classifier
+├── models/                trained classifier
 └── static/                page style and fonts
 ```
 
 ## Setup
 
-Requires Python 3.12. The corpus and the trained model are created locally.
+Requires Python 3.12. The trained model is included, so the page runs straight away.
 
 ```bash
 git clone https://github.com/Swayam020/Email-Spam-Detection.git
 cd Email-Spam-Detection
 python3.12 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
+streamlit run app.py
+```
 
+To train it again from the original emails:
+
+```bash
 python -m src.download_data
 python -m src.train
-streamlit run app.py
 ```
 
 From the command line:
@@ -95,4 +103,4 @@ prediction: spam  (decision score +0.462, positive = spam)
 ## Data and licence
 
 The emails come from the [SpamAssassin public corpus](https://spamassassin.apache.org/old/publiccorpus/): 1,896 spam and
-4,150 legitimate messages. The code is released under the [MIT Licence](LICENSE).
+4,150 legitimate messages, mostly from 2002, so the model can misjudge modern email. The code is released under the [MIT Licence](LICENSE).
