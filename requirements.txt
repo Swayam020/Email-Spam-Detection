@@ -1,4 +1,4 @@
-scikit-learn>=1.4
+scikit-learn==1.10.0  # the saved model needs this version
 pandas>=2.0
 numpy>=1.26
 beautifulsoup4>=4.12

@@ -2,6 +2,7 @@
 data/raw/
 data/processed/
 models/*.joblib
+!models/spam_svm.joblib
 
 # Python
 __pycache__/
