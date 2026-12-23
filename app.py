@@ -87,7 +87,8 @@ with left, st.container(key="panel"):
     st.title("Spam classifier")
     st.caption(
         "Paste an email. A linear SVM on TF-IDF word vectors decides whether it is spam, "
-        "after undoing disguised words such as fr3e and c.a.s.h."
+        "after undoing disguised words such as fr3e and c.a.s.h. This is a demo trained on emails "
+        "mostly from 2002, so it can misjudge modern ones. Text you paste is not saved."
     )
     if not MODEL_PATH.exists():
         st.error("No trained model found. Run `python -m src.train` first.")
