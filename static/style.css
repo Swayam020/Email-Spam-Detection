@@ -1,0 +1,93 @@
+/* Spam classifier page: white form on the left, full-height verdict on the right.
+   The verdict panel's class (st-key-verdict_spam or _ham) sets its colour. */
+
+:root {
+  --ink: #111111;
+  --muted: #474747;
+  --idle: #ecece7;
+  --alert: #f0442e;
+  --clear: #35b77d;
+  --display: "Bricolage Grotesque", sans-serif;
+}
+
+/* Page frame */
+[data-testid="stHeader"], [data-testid="stToolbar"] { display: none; }
+[data-testid="stMainBlockContainer"] { padding: 0; max-width: none; }
+.st-key-page > [data-testid="stHorizontalBlock"],
+.st-key-page > [data-testid="stLayoutWrapper"] > [data-testid="stHorizontalBlock"] {
+  gap: 0;
+  min-height: 100vh;
+}
+
+/* Left: title, examples, email text */
+.st-key-panel { padding: 40px 44px; gap: 1rem; }
+.st-key-panel h1 {
+  font: 800 38px/1 var(--display);
+  letter-spacing: -0.03em;
+  padding: 0 0 10px;
+}
+
+.st-key-panel [data-testid="stCaptionContainer"] p { color: var(--muted); font-size: 15.5px; }
+.st-key-panel [data-testid="stCaptionContainer"] { opacity: 1; color: var(--muted); }
+
+.st-key-panel [data-testid="stButton"] button,
+.st-key-panel [data-testid="stFormSubmitButton"] button {
+  border: 2px solid var(--ink);
+  border-radius: 99px;
+  min-height: 42px;
+}
+.st-key-panel button p { font-weight: 600; }
+.st-key-panel button:focus-visible { outline: 3px solid var(--alert); outline-offset: 2px; }
+
+.st-key-panel [data-testid="stForm"] { border: 0; padding: 0; }
+.st-key-panel [data-testid="stFormSubmitButton"] button { min-height: 52px; margin-top: 8px; }
+.st-key-panel [data-testid="stWidgetLabel"] p { color: var(--muted); font-size: 14px; }
+.st-key-panel [data-testid="stTextAreaRootElement"] {
+  background: transparent;
+  border: 2px solid var(--ink);
+  border-radius: 0;
+}
+.st-key-panel textarea { font-size: 17px; line-height: 1.6; padding: 16px 18px; }
+
+/* Right: the verdict */
+[class*="st-key-verdict_"] {
+  min-height: 100vh;
+  padding: 44px 52px;
+  color: var(--ink);
+  justify-content: space-between;
+}
+.st-key-verdict_idle { background: var(--idle); }
+.st-key-verdict_spam { background: var(--alert); }
+.st-key-verdict_ham { background: var(--clear); }
+
+.verdict-context { font-size: 19px; margin: 0; }
+.verdict-word {
+  font: 800 clamp(90px, 16.4vw, 250px)/0.95 var(--display);
+  letter-spacing: -0.07em;
+  margin: 12px 0 0 -0.04em;
+}
+.verdict-word.long { font-size: clamp(64px, 10.4vw, 158px); }
+/* Decision score on a line centred at 0: ham to the left, spam to the right. */
+.score-line { position: relative; height: 24px; border: 3px solid var(--ink); }
+.score-line i { position: absolute; top: 0; bottom: 0; background: var(--ink); }
+.score-line b { position: absolute; left: 50%; top: -9px; bottom: -9px; width: 3px; margin-left: -1.5px; background: var(--ink); }
+.score-ends { display: flex; justify-content: space-between; margin-top: 12px; font-size: 16px; }
+.reads-title { font: 700 22px/1.2 var(--display); margin: 0 0 10px; }
+.reads { font-size: 18px; line-height: 1.75; max-height: 11em; overflow-y: auto; margin: 0; }
+.reads mark { background: var(--ink); color: #fff; padding: 2px 8px; }
+
+[class*="st-key-verdict_"] [data-testid="stMetricLabel"] p { color: var(--ink); font-size: 17px; }
+[class*="st-key-verdict_"] [data-testid="stMetricValue"] {
+  color: var(--ink);
+  font: 700 28px/1.2 var(--display);
+}
+.st-key-score [data-testid="stMetricValue"] {
+  font-size: 96px;
+  line-height: 1;
+  letter-spacing: -0.05em;
+}
+
+@media (max-width: 900px) {
+  .st-key-panel { padding: 28px 22px; }
+  [class*="st-key-verdict_"] { min-height: 70vh; padding: 28px 22px; }
+}
